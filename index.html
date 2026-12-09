@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permit Practice</title>
+<meta name="description" content="Free practice for the US learner permit knowledge test: state-specific questions, road signs, and timed exam simulations for all 50 states and DC.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool: calm, clear, encouraging
+   IDEA a US highway guide sign: green panel, white reflective lettering, yellow warning accent
+   PICTURE the question card with the actual traffic sign drawn large beside the question
+   COLOUR highway green ground band, white card, sign yellow accent, stop red for wrong
+   TYPE Overpass (descended from highway sign lettering) for everything
+   LAYOUT green band with title, state and modes; below, question card left and progress panel right; phone stacks card then panel */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f4,#0c1512);--card:light-dark(#ffffff,#15211d);--ink:light-dark(#10231c,#e8f1ec);--mute:light-dark(#4d625a,#a3b8af);--green:light-dark(#006a4e,#0d4a38);--line:light-dark(#d5ded9,#2a3a34);--yel:#ffcd00;--red:light-dark(#c8102e,#ff6b7d);--ok:light-dark(#00704f,#5fd3a5);--okbg:light-dark(#e3f4ec,#123a2c);--badbg:light-dark(#fbe7ea,#3d1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+.band{background:var(--green);color:#fff;padding:22px max(4vw,16px) 0}
+.top{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{margin:0;font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;font-weight:800;border:3px solid #fff;border-radius:10px;padding:8px 16px 4px}
+.sub{margin:8px 0 0;color:#d9efe6;font-size:15px}
+.pick{display:flex;flex-direction:column;gap:4px;font-size:14px;color:#d9efe6}
+select{font-size:16px;min-height:44px;padding:6px 12px;border-radius:8px;border:2px solid #fff;background:#fff;color:#10231c;min-width:220px}
+.tabs{max-width:1180px;margin:18px auto 0;display:flex;gap:6px;overflow-x:auto}
+.tabs button{flex:none;min-height:44px;padding:8px 16px 6px;border:0;border-radius:10px 10px 0 0;background:rgba(255,255,255,.12);color:#fff;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs button:focus-visible,.opt:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+main{max-width:1180px;margin:0 auto;padding:24px max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.card{padding:clamp(18px,3vw,32px)}
+.meta{display:flex;justify-content:space-between;gap:12px;color:var(--mute);font-size:14px;font-weight:600}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:8px 0 20px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yel);transition:width .3s}
+.qwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;margin-bottom:20px}
+.qwrap.nosign{grid-template-columns:minmax(0,1fr)}
+.sign{width:clamp(120px,18vw,180px);aspect-ratio:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18))}
+.sign svg{width:100%;height:100%;display:block}
+h2{margin:0;font-size:clamp(20px,2.4vw,26px);line-height:1.25;font-weight:800;text-wrap:balance}
+.opts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.opt{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;text-align:left;min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;background:transparent;cursor:pointer;font-size:16px;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--green)}
+.opt b{display:grid;place-items:center;width:30px;height:30px;border-radius:6px;background:var(--line);font-size:14px}
+.opt.sel{border-color:var(--ink)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.right b{background:var(--ok);color:var(--card)}
+.opt.wrong{border-color:var(--red);background:var(--badbg)}
+.opt.wrong b{background:var(--red);color:var(--card)}
+.opt:disabled{cursor:default}
+.fb{margin-top:18px;padding:14px 16px;border-radius:10px;border-left:6px solid var(--ok);background:var(--okbg)}
+.fb.no{border-color:var(--red);background:var(--badbg)}
+.fb p{margin:4px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:20px}
+.btn{min-height:44px;padding:10px 22px 8px;border-radius:10px;border:2px solid var(--green);background:var(--green);color:#fff;font-weight:800;cursor:pointer}
+:root[data-theme=dark] .btn{border-color:#1f8a68;background:#1f8a68}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{border-color:#1f8a68;background:#1f8a68}}
+.clock{font-variant-numeric:tabular-nums}
+.clock.low{color:#c0392b}
+.navbtns{display:flex;gap:10px;flex-wrap:wrap}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.hint{color:var(--mute);font-size:13px}
+.panel{padding:20px}
+.panel h3{margin:0 0 8px;font-size:17px}
+.big{font-size:clamp(40px,6vw,56px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.cats{display:grid;gap:8px;margin:16px 0 4px}
+.cat{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px}
+.cat .m{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.cat .m i{display:block;height:100%;background:var(--green)}
+:root[data-theme=dark] .cat .m i{background:#5fd3a5}
+.cat span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.panel+.panel{margin-top:16px}
+.facts{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px}
+.facts li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.facts li b{white-space:nowrap}
+.panel a{color:var(--ink);font-weight:600}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.exgrid{display:flex;flex-wrap:wrap;gap:6px;width:100%}.exgrid button{min-width:40px;min-height:36px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}.exgrid button.p{background:var(--ok);border-color:var(--ok);color:#fff}.exgrid button.t{border-color:#c88a00;background:var(--badbg)}.exgrid button.cur{outline:3px solid var(--ink);outline-offset:1px}
+.exsum{width:100%;font-size:14px;font-weight:600}.legend{font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px -1px 10px;border:2px solid var(--line)}.legend i.p{background:var(--ok);border-color:var(--ok)}.legend i.t{background:var(--badbg);border-color:#c88a00}
+.progbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0}.progbar i{display:block;height:100%;background:var(--ok)}.backup{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.backup .btn{padding:8px 14px 6px;min-height:40px}
+.expick{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px;padding:10px 12px;border-radius:10px;background:var(--okbg)}.expick label{font-weight:700}.expick select{border-color:var(--ink);min-width:0}.expick .hint{margin:0}
+.res{display:grid;gap:8px;margin-top:16px}
+.res div{padding:10px 12px;border-radius:8px;background:var(--badbg);font-size:15px}
+.res div.ok{background:var(--okbg)}
+.res div::after{content:"";display:block;clear:both}
+.mini{float:left;width:44px;height:44px;margin:2px 10px 4px 0}
+.empty{text-align:center;padding:24px 0}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.qwrap{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.qwrap h2{text-align:left}select{min-width:0;width:100%}.pick{width:100%}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <div>
+      <h1>Permit Practice</h1>
+      <p class="sub">Free practice for the learner permit knowledge test</p>
+    </div>
+    <label class="pick" for="st">Your state
+      <select id="st"></select>
+    </label>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Practice mode">
+    <button role="tab" data-m="practice">Practice</button>
+    <button role="tab" data-m="exam">Exam simulator</button>
+    <button role="tab" data-m="signs">Signs and signals</button>
+    <button role="tab" data-m="state">State rules</button>
+    <button role="tab" data-m="missed">Missed</button>
+  </nav>
+</header>
+<main>
+  <section class="card" id="card" aria-live="polite"></section>
+  <aside>
+    <div class="panel">
+      <h3>Your accuracy</h3>
+      <div class="big" id="pct">–</div>
+      <div class="hint" id="cnt">No answers yet</div>
+      <div class="cats" id="cats"></div>
+      <button class="btn ghost" id="reset" style="margin-top:12px">Reset progress</button>
+    </div>
+    <div class="panel" id="exprog"></div>
+    <div class="panel" id="facts"></div>
+  </aside>
+</main>
+<script src="core.js"></script>
+<script src="core2.js"></script>
+<script src="core3.js"></script><script src="core4.js"></script><script src="core5.js"></script><script src="core6.js"></script><script src="core7.js"></script><script src="core8.js"></script><script src="core9.js"></script>
+<script src="states.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CATS={signs:"Road signs",signals:"Signals",rightofway:"Right-of-way",rules:"Road rules",speed:"Speed, space",sharing:"Sharing road",parking:"Parking",alcohol:"Alcohol, drugs",safety:"Emergencies",state:"State rules"};
+// Question counts confirmed from each state's official handbook or DMV site; all other states use 30.
+const EXAM_BY_STATE={CA:46,FL:50,NY:20,PA:18,IL:35,GA:40,OH:40,NC:25,NJ:50,VA:40,WA:40,AZ:30,MA:25,MD:25,MO:25,WI:50,OR:35,AK:20,CT:25,ID:40,KS:25,MS:20,UT:50,VT:20,LA:32,WV:25},examN=()=>EXAM_BY_STATE[st]||30;
+const PASS_BY_STATE={TX:0.7,NY:0.7,PA:0.83,GA:0.75,OH:0.75,VA:0.85,MA:0.72,ID:0.85,MD:0.88,WV:0.76},passMark=()=>PASS_BY_STATE[st]||0.8;
+// Official time limits in minutes, with where the limit applies. States not listed publish no limit.
+const TIME_BY_STATE={MD:[20,"the knowledge test at an MVA office"],MA:[25,"the Class D learner's permit exam"],NH:[40,"the knowledge test"],MN:[40,"the online knowledge test"],TN:[60,"the online knowledge test"],CO:[60,"the @Home online test"],OK:[60,"the online written test"],NV:[60,"the online teen knowledge test"],HI:[60,"the online learner's permit test"],DC:[75,"the learner permit knowledge test"]},timeLimit=()=>TIME_BY_STATE[st]?TIME_BY_STATE[st][0]:0;
+const TIME_NOTE={KS:"Kansas says its test isn't timed.",UT:"Utah says its test isn't timed.",WV:"West Virginia's test is timed, but the manual doesn't give the limit; unanswered questions count as wrong."};
+
+// ---- Traffic sign drawings (viewBox 0 0 120 120) ----
+const T=(x,y,s,t,f="#111",w=800)=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="${w}" fill="${f}" text-anchor="middle" font-family="Overpass,Arial,sans-serif">${t}</text>`;
+const oct=(r,cx=60,cy=60)=>Array.from({length:8},(_,i)=>{const a=Math.PI/8+i*Math.PI/4;return (cx+r*Math.cos(a)).toFixed(1)+","+(cy+r*Math.sin(a)).toFixed(1)}).join(" ");
+const WR=`<rect x="14" y="4" width="92" height="112" rx="6" fill="#fff" stroke="#111" stroke-width="3"/>`;
+const DIA=(f="#ffcd00")=>`<polygon points="60,3 117,60 60,117 3,60" fill="${f}" stroke="#111" stroke-width="3" stroke-linejoin="round"/>`;
+const SQ=`<rect x="8" y="8" width="104" height="104" rx="8" fill="#fff" stroke="#111" stroke-width="3"/>`;
+const NO=`<circle cx="60" cy="60" r="42" fill="none" stroke="#c8102e" stroke-width="9"/><line x1="30" y1="30" x2="90" y2="90" stroke="#c8102e" stroke-width="9"/>`;
+const K='stroke="#111" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"';
+const SIGNS={
+ stop:`<polygon points="${oct(57)}" fill="#fff"/><polygon points="${oct(52)}" fill="#c8102e"/>`+T(60,71,29,"STOP","#fff"),
+ yield:`<polygon points="4,12 116,12 60,110" fill="#c8102e" stroke-linejoin="round"/><polygon points="27,25 93,25 60,83" fill="#fff"/>`+T(60,47,14,"YIELD","#c8102e"),
+ dne:`<circle cx="60" cy="60" r="57" fill="#c8102e"/><rect x="18" y="52" width="84" height="16" fill="#fff"/>`+T(60,43,15,"DO NOT","#fff")+T(60,90,15,"ENTER","#fff"),
+ wrongway:`<rect x="4" y="26" width="112" height="68" rx="6" fill="#c8102e" stroke="#fff" stroke-width="3"/>`+T(60,56,24,"WRONG","#fff")+T(60,84,24,"WAY","#fff"),
+ speed55:`<rect x="18" y="4" width="84" height="112" rx="6" fill="#fff" stroke="#111" stroke-width="3"/>`+T(60,30,15,"SPEED")+T(60,48,15,"LIMIT")+T(60,98,46,"55"),
+ crossbuck:`<g transform="rotate(35 60 60)"><rect x="2" y="49" width="116" height="22" fill="#fff" stroke="#111" stroke-width="2.5"/>${T(60,65,13,"RAILROAD")}</g><g transform="rotate(-35 60 60)"><rect x="2" y="49" width="116" height="22" fill="#fff" stroke="#111" stroke-width="2.5"/>${T(60,65,13,"CROSSING")}</g>`,
+ rr:`<circle cx="60" cy="60" r="56" fill="#ffcd00" stroke="#111" stroke-width="3"/><line x1="22" y1="22" x2="98" y2="98" stroke="#111" stroke-width="7"/><line x1="98" y1="22" x2="22" y2="98" stroke="#111" stroke-width="7"/>`+T(30,68,22,"R")+T(90,68,22,"R"),
+ school:`<polygon points="60,4 114,42 114,116 6,116 6,42" fill="#c6d300" stroke="#111" stroke-width="3" stroke-linejoin="round"/><circle cx="46" cy="50" r="7" fill="#111"/><circle cx="76" cy="58" r="6" fill="#111"/><path d="M46 60 V82 M46 82 L38 102 M46 82 L54 102 M46 66 L34 78 M46 66 L60 74 M76 66 V86 M76 86 L70 102 M76 86 L82 102 M76 70 L66 78" stroke="#111" stroke-width="6" stroke-linecap="round" fill="none"/>`,
+ curve:DIA()+`<path d="M52 92 V68 Q52 46 72 42" ${K}/><polygon points="70,28 88,42 70,56" fill="#111"/>`,
+ merge:DIA()+`<path d="M66 96 V40" ${K}/><path d="M40 96 Q40 74 64 64" ${K}/><polygon points="54,42 66,24 78,42" fill="#111"/>`,
+ signal:DIA()+`<rect x="47" y="26" width="26" height="68" rx="6" fill="#111"/><circle cx="60" cy="39" r="7" fill="#e0242f"/><circle cx="60" cy="60" r="7" fill="#ffcd00"/><circle cx="60" cy="81" r="7" fill="#1fae5b"/>`,
+ slippery:DIA()+`<rect x="42" y="32" width="36" height="26" rx="7" fill="#111"/><rect x="38" y="44" width="44" height="12" rx="4" fill="#111"/><path d="M46 66 q-8 9 0 18 q8 9 0 18 M74 66 q8 9 0 18 q-8 9 0 18" stroke="#111" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+ divided:DIA()+`<path d="M60 100 V82 L44 66 V42 M60 82 L76 66 V42" ${K}/><rect x="54" y="38" width="12" height="30" rx="4" fill="#111"/><polygon points="34,44 44,28 54,44" fill="#111"/><polygon points="66,44 76,28 86,44" fill="#111"/>`,
+ ped:DIA()+`<circle cx="62" cy="30" r="8" fill="#111"/><path d="M60 42 L56 66 L44 90 M56 66 L70 90 M58 48 L44 60 M58 48 L74 58" ${K}/>`,
+ work:DIA("#f47b20")+T(60,50,13,"ROAD")+T(60,66,13,"WORK")+T(60,82,13,"AHEAD"),
+ smv:`<polygon points="60,6 116,106 4,106" fill="#c8102e" stroke-linejoin="round"/><polygon points="60,32 94,92 26,92" fill="#f47b20"/>`,
+ nopass:`<polygon points="4,18 4,102 116,60" fill="#ffcd00" stroke="#111" stroke-width="3" stroke-linejoin="round"/>`+T(36,52,12,"NO")+T(38,66,11,"PASSING")+T(36,80,12,"ZONE"),
+ nouturn:SQ+`<path d="M46 92 V52 Q46 34 62 34 Q78 34 78 52 V62" ${K}/><polygon points="66,60 90,60 78,80" fill="#111"/>`+NO,
+ noleft:SQ+`<path d="M74 94 V58 Q74 46 62 46 H48" ${K}/><polygon points="50,32 30,46 50,60" fill="#111"/>`+NO,
+ oneway:`<rect x="3" y="32" width="114" height="56" rx="5" fill="#111"/><polygon points="12,50 78,50 78,40 110,60 78,80 78,70 12,70" fill="#fff"/>`+T(46,65,12,"ONE WAY"),
+ keepright:`<rect x="18" y="4" width="84" height="112" rx="6" fill="#fff" stroke="#111" stroke-width="3"/><rect x="34" y="56" width="22" height="44" rx="5" fill="#111"/><path d="M45 44 V34 Q45 26 54 26 H64 Q76 26 76 38 V84" ${K}/><polygon points="64,82 88,82 76,102" fill="#111"/>`,
+ hospital:`<rect x="6" y="6" width="108" height="108" rx="10" fill="#1f5fae" stroke="#fff" stroke-width="3"/>`+T(60,88,72,"H","#fff"),
+ laneends:DIA()+`<path d="M44 98 V26 M76 98 V70 L58 48 V26" ${K}/>`,
+ addlane:DIA()+`<path d="M46 98 V40 M84 92 Q70 76 70 58 V40" ${K}/><polygon points="36,42 46,26 56,42" fill="#111"/><polygon points="60,42 70,26 80,42" fill="#111"/>`,
+ twoway:DIA()+`<path d="M46 94 V46 M74 26 V74" ${K}/><polygon points="36,48 46,30 56,48" fill="#111"/><polygon points="64,72 74,90 84,72" fill="#111"/>`,
+ hill:DIA()+`<polygon points="26,86 94,86 26,66" fill="#111"/><g transform="rotate(16 56 56)"><rect x="38" y="42" width="36" height="16" rx="2" fill="#111"/><circle cx="44" cy="62" r="5" fill="#111"/><circle cx="68" cy="62" r="5" fill="#111"/></g>`,
+ narrowbridge:DIA()+`<path d="M38 26 Q48 42 48 54 V66 Q48 78 38 94 M82 26 Q72 42 72 54 V66 Q72 78 82 94" stroke="#111" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+ stopahead:DIA()+`<polygon points="${oct(16,60,42)}" fill="#c8102e"/><path d="M60 98 V70" ${K}/><polygon points="50,72 60,60 70,72" fill="#111"/>`,
+ yieldahead:DIA()+`<polygon points="42,28 78,28 60,58" fill="#c8102e"/><polygon points="50,33 70,33 60,50" fill="#fff"/><path d="M60 98 V74" ${K}/><polygon points="50,76 60,64 70,76" fill="#111"/>`,
+ lowclear:DIA()+`<polygon points="50,30 70,30 60,44" fill="#111"/>`+T(60,68,19,"12′6″")+`<polygon points="50,90 70,90 60,76" fill="#111"/>`,
+ deer:DIA()+`<ellipse cx="56" cy="62" rx="20" ry="9" fill="#111"/><path d="M42 66 L38 88 M48 68 L48 88 M66 68 L68 88 M72 64 L76 88" stroke="#111" stroke-width="4"/><path d="M70 58 L80 42" stroke="#111" stroke-width="7"/><ellipse cx="84" cy="40" rx="8" ry="5" fill="#111"/><path d="M80 36 L74 24 M86 36 L92 24" stroke="#111" stroke-width="3"/>`,
+ bike:DIA()+`<circle cx="42" cy="74" r="12" fill="none" stroke="#111" stroke-width="5"/><circle cx="78" cy="74" r="12" fill="none" stroke="#111" stroke-width="5"/><path d="M42 74 L54 54 H72 L78 74 M54 54 L60 74 L72 54 M62 48 L56 34" stroke="#111" stroke-width="5" fill="none" stroke-linejoin="round"/><circle cx="56" cy="28" r="6" fill="#111"/>`,
+ roundabout:DIA()+`<circle cx="60" cy="60" r="20" fill="none" stroke="#111" stroke-width="8"/><polygon points="72,64 80,48 88,64" fill="#111"/><polygon points="64,32 48,40 64,48" fill="#111"/><polygon points="32,56 40,72 48,56" fill="#111"/>`,
+ donotpass:WR+T(60,50,20,"DO NOT")+T(60,84,26,"PASS"),
+ rightlane:WR+T(60,30,13,"RIGHT LANE")+T(60,56,17,"MUST")+T(60,80,17,"TURN")+T(60,104,17,"RIGHT"),
+ reduced:WR+T(60,40,14,"REDUCED")+T(60,66,19,"SPEED")+T(60,92,17,"AHEAD"),
+ interstate:`<path d="M14 34 Q14 12 30 8 Q46 14 60 6 Q74 14 90 8 Q106 12 106 34 Q106 86 60 114 Q14 86 14 34 Z" fill="#1f4ea3" stroke="#fff" stroke-width="3"/><path d="M16 36 Q16 14 30 10 Q46 16 60 8 Q74 16 90 10 Q104 14 104 36 Z" fill="#c8102e"/>`+T(60,30,10,"INTERSTATE","#fff")+T(60,88,42,"80","#fff"),
+ flagger:DIA("#f47b20")+`<circle cx="52" cy="34" r="7" fill="#111"/><path d="M52 44 V70 M52 70 L44 92 M52 70 L60 92 M52 50 L70 42" ${K}/><path d="M74 26 V62" stroke="#111" stroke-width="4"/><rect x="74" y="26" width="18" height="14" fill="#111"/>`,
+ detour:`<rect x="4" y="30" width="112" height="60" rx="6" fill="#f47b20" stroke="#111" stroke-width="3"/>`+T(52,68,24,"DETOUR")+`<polygon points="96,48 112,60 96,72" fill="#111"/>`,
+ nopark:SQ+T(60,84,64,"P")+NO,
+ noturnred:WR+T(60,40,17,"NO TURN")+T(60,72,22,"ON")+T(60,102,24,"RED","#c8102e"),
+ leftonly:WR+`<path d="M72 88 V54 Q72 42 60 42 H50" ${K}/><polygon points="52,28 32,42 52,56" fill="#111"/>`+T(60,110,16,"ONLY"),
+ advisory:`<rect x="12" y="12" width="96" height="96" rx="8" fill="#ffcd00" stroke="#111" stroke-width="3"/>`+T(60,66,44,"35")+T(60,94,18,"MPH"),
+ winding:DIA()+`<path d="M52 98 C52 80 76 78 72 62 C68 48 50 50 54 40" ${K}/><polygon points="42,42 56,24 66,42" fill="#111"/>`,
+ sharpturn:DIA()+`<path d="M50 96 V48 H72" ${K}/><polygon points="70,32 92,48 70,64" fill="#111"/>`,
+ crossroad:DIA()+`<path d="M60 26 V94 M26 60 H94" ${K}/>`,
+ sideroad:DIA()+`<path d="M54 26 V94 M54 60 H90" ${K}/>`,
+ tjunction:DIA()+`<path d="M28 46 H92 M60 46 V94" ${K}/>`,
+ deadend:DIA()+T(60,56,20,"DEAD")+T(60,82,20,"END"),
+ gas:`<rect x="6" y="20" width="108" height="80" rx="10" fill="#1f5fae" stroke="#fff" stroke-width="3"/>`+T(60,74,40,"GAS","#fff"),
+ schoolspeed:WR+`<rect x="17" y="7" width="86" height="22" fill="#c6d300"/>`+T(60,24,14,"SCHOOL")+T(60,44,12,"SPEED LIMIT")+T(60,84,40,"20")+T(60,106,11,"WHEN FLASHING"),
+ noright:SQ+`<path d="M46 94 V58 Q46 46 58 46 H72" ${K}/><polygon points="70,32 90,46 70,60" fill="#111"/>`+NO
+};
+const sign=id=>SIGNS[id]?`<div class="sign" role="img" aria-label="Traffic sign"><svg viewBox="0 0 120 120">${SIGNS[id]}</svg></div>`:"";
+
+// ---- Storage ----
+const store={get(k,d){try{const v=localStorage.getItem("pp_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("pp_"+k,JSON.stringify(v))}catch(e){}}};
+let st=store.get("state","CA"),mode="practice",queue=[],qi=0,picked=null,picks=[],examAns=[],examNo=0,examSets=[];
+let tStart=null,tEnd=null,tInt=null,tUsed=0,timedOut=false;
+let stats=store.get("stats",{}),missed=store.get("missed",[]),seen=new Set(store.get("seen",[]));
+
+// ---- Questions ----
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const coreQ=()=>CORE.map((q,i)=>({id:"c"+i,q}));
+const stateQ=()=>stateQuestions(st).map((q,i)=>({id:"s"+st+i,q}));
+// Exam sets: each state's whole pool is shuffled once (seeded by state) and split into exams of the
+// official length. Every question is in exactly one exam; state questions are spread evenly.
+const seeded=str=>{let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}};
+const sshuffle=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function makeSets(){const N=examN(),r=seeded("pp-exam-"+st),s=sshuffle(stateQ(),r),c=sshuffle(coreQ(),r),K=Math.max(1,Math.floor((s.length+c.length)/N)),sets=Array.from({length:K},()=>[]);
+  s.forEach((x,i)=>{const b=sets[i%K];if(b.length<N)b.push(x)});let ci=0;sets.forEach(b=>{while(b.length<N&&ci<c.length)b.push(c[ci++])});return sets.map(b=>sshuffle(b,r))}
+const bestKey=()=>"best_"+st,triesKey=()=>"tries_"+st;
+// Exam status for this state: "p" passed, "t" tried but not passed yet, "n" not started.
+function examStatus(j){const b=store.get(bestKey(),{})[j],t=store.get(triesKey(),{})[j]||0;if(b!=null&&b>=passMark()*100)return"p";return b!=null||t?"t":"n"}
+const ST_LABEL={p:"Passed",t:"Tried, not passed yet",n:"Not started"};
+function examCounts(){const c={p:0,t:0,n:0};const K=makeSets().length;for(let j=0;j<K;j++)c[examStatus(j)]++;return{...c,K}}
+// "All of the above" and "None of the above" only make sense in last place, so they stay there; the rest are shuffled.
+const ABOVE=/^(all|none|both) of the above/i;
+const prep=x=>{const o=x.q[3].map((t,i)=>({t,ok:i===0}));return{id:x.id,cat:x.q[0],sign:x.q[1],text:x.q[2],exp:x.q[4],opts:shuffle(o.filter(y=>!ABOVE.test(y.t))).concat(o.filter(y=>ABOVE.test(y.t)))}};
+function build(){
+  let pool;
+  // Fresh order every time, with questions you haven't answered yet coming first.
+  const fresh=a=>shuffle(a.filter(x=>!seen.has(x.id))).concat(shuffle(a.filter(x=>seen.has(x.id))));
+  if(mode==="practice")pool=fresh(stateQ().concat(coreQ()));
+  else if(mode==="exam"){examSets=makeSets();examNo=Math.min(store.get("examNo_"+st,0),examSets.length-1);pool=examSets[examNo]}
+  else if(mode==="signs")pool=fresh(coreQ().filter(x=>x.q[0]==="signs"||x.q[0]==="signals"));
+  else if(mode==="state")pool=stateQ();
+  else {const all=stateQ().concat(coreQ());pool=shuffle(all.filter(x=>missed.includes(x.id)))}
+  queue=pool.map(prep);qi=0;picked=null;picks=[];examAns=[];
+}
+
+// ---- Rendering ----
+function render(){
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.m===mode));
+  const c=$("card");
+  if(!queue.length){c.innerHTML=`<div class="empty"><h2>${mode==="missed"?"No missed questions":"No questions here yet"}</h2><p class="hint">${mode==="missed"?"Questions you answer wrong in any mode are collected here so you can retry them.":"Pick another mode."}</p><button class="btn" data-go="practice">Start practicing</button></div>`;return}
+  if(qi>=queue.length){mode==="exam"?results():done();return}
+  if(mode==="exam"&&tStart===null&&!examAns.length&&qi===0)startTimer();
+  picked=picks[qi]!==undefined?picks[qi]:null;
+  const q=queue[qi],ex=mode==="exam",ans=picked!==null;
+  const right=examAns.filter(a=>a.q.opts[a.i].ok).length;
+  const lbl=mode==="exam"?`Exam ${examNo+1}`:mode==="practice"?"Practice":mode==="signs"?"Signs and signals":mode==="state"?"State rules":"Missed questions";
+  c.innerHTML=`${ex?picker():""}<div class="meta"><span>${lbl} · ${esc(CATS[q.cat])}</span><span>${ex?`<span id="clock" class="clock${tEnd&&tEnd-Date.now()<60000?" low":""}">${clockText()}</span> · `:""}${ex&&examAns.length?`Score ${right} of ${examAns.length} · `:""}${qi+1} of ${queue.length}</span></div>
+  <div class="bar"><i style="width:${(qi/queue.length*100).toFixed(1)}%"></i></div>
+  <div class="qwrap${q.sign?"":" nosign"}">${sign(q.sign)}<h2>${esc(q.text)}</h2></div>
+  <ul class="opts">${q.opts.map((o,i)=>{let cl="";if(ans){if(o.ok)cl="right";else if(i===picked)cl="wrong"}return`<li><button class="opt ${cl}" data-i="${i}"${ans?" disabled":""}><b>${"ABCD"[i]}</b><span>${esc(o.t)}</span></button></li>`}).join("")}</ul>
+  ${ans?`<div class="fb${q.opts[picked].ok?"":" no"}"><strong>${q.opts[picked].ok?"Correct.":"Not quite. The answer is: "+esc(q.opts.find(o=>o.ok).t)}</strong><p>${esc(q.exp)}</p></div>`:""}
+  <div class="row"><span class="hint">Keys: 1–4 to answer, Enter for next${ex?"":", ← for previous"}</span><span class="navbtns">${!ex&&qi>0?`<button class="btn ghost" id="prev">Previous</button>`:""}<button class="btn" id="next"${ans?"":" disabled"}>${qi+1===queue.length?(ex?"See results":"Finish"):"Next question"}</button></span></div>`;
+  if(ans)$("next").focus();
+}
+function answer(i){
+  if(picked!==null||qi>=queue.length)return;
+  picked=i;picks[qi]=i;const q=queue[qi],ok=q.opts[i].ok;
+  const s=stats[q.cat]||(stats[q.cat]=[0,0]);s[0]+=ok?1:0;s[1]++;store.set("stats",stats);
+  if(!ok&&!missed.includes(q.id))missed.push(q.id);
+  if(ok&&mode==="missed")missed=missed.filter(x=>x!==q.id);
+  store.set("missed",missed);
+  seen.add(q.id);store.set("seen",[...seen]);
+  if(mode==="exam")examAns.push({q,i});
+  render();side();
+}
+function picker(){const best=store.get(bestKey(),{});const s=examSets.map((_,j)=>examStatus(j));const c={p:0,t:0,n:0};s.forEach(x=>c[x]++);const nextNew=s.findIndex((x,j)=>x==="n"&&j!==examNo);
+return`<div class="expick"><label for="exsel">Exam simulation</label><select id="exsel">${examSets.map((_,j)=>{const b=best[j];return`<option value="${j}"${j===examNo?" selected":""}>Exam ${j+1} of ${examSets.length} · ${ST_LABEL[s[j]]}${b!=null?` (best ${b}%)`:""}</option>`}).join("")}</select>
+<span class="exsum">${c.p} passed · ${c.t} tried · ${c.n} not started${nextNew>=0?` <button class="btn ghost" style="min-height:32px;padding:4px 10px 2px;margin-left:6px" data-ex="${nextNew}">Go to exam ${nextNew+1} (not started)</button>`:""}</span>
+<div class="exgrid" role="group" aria-label="Choose an exam">${s.map((x,j)=>`<button class="${x}${j===examNo?" cur":""}" data-ex="${j}" title="Exam ${j+1}: ${ST_LABEL[x]}${best[j]!=null?`, best ${best[j]}%`:""}" aria-label="Exam ${j+1}, ${ST_LABEL[x]}">${j+1}</button>`).join("")}</div>
+<span class="legend"><i class="p"></i>Passed<i class="t"></i>Tried<i></i>Not started</span><span class="hint">${examN()} questions each; no question repeats across exams. ${timeLimit()?`Time limit: ${timeLimit()} minutes, as on ${esc(TIME_BY_STATE[st][1])}.`:(TIME_NOTE[st]||"No official time limit is published, so the clock just shows time used.")}</span></div>`}
+function pickExam(j){stopTimer();examNo=j;store.set("examNo_"+st,j);queue=examSets[j].map(prep);qi=0;picked=null;picks=[];examAns=[];render()}
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function clockText(){if(tStart===null)return "";const now=Date.now();return tEnd?`Time left ${mmss(tEnd-now)}`:`Time ${mmss(now-tStart)}`}
+function stopTimer(){if(tInt)clearInterval(tInt);if(tStart!==null)tUsed=Date.now()-tStart;tInt=null;tStart=null;tEnd=null}
+function startTimer(){stopTimer();tUsed=0;timedOut=false;tStart=Date.now();const L=timeLimit();tEnd=L?tStart+L*60000:null;tInt=setInterval(tick,1000)}
+function tick(){const c=document.getElementById("clock");if(c){c.textContent=clockText();c.classList.toggle("low",!!tEnd&&tEnd-Date.now()<60000)}if(tEnd&&Date.now()>=tEnd)timeUp()}
+function timeUp(){stopTimer();tUsed=timeLimit()*60000;timedOut=true;for(let j=qi;j<queue.length;j++){if(j===qi&&picked!==null)continue;examAns.push({q:queue[j],i:-1})}qi=queue.length;picked=null;render()}
+function next(){if(picked===null)return;qi++;picked=null;render()}
+function prev(){if(mode==="exam"||qi<=0)return;qi--;render()}
+function done(){$("card").innerHTML=`<div class="empty"><h2>Round complete</h2><p class="hint">You answered all ${queue.length} questions in this set.</p><button class="btn" data-go="${mode}">Go again</button></div>`}
+function results(){
+  stopTimer();const okA=a=>a.i>=0&&a.q.opts[a.i].ok;const n=examAns.filter(okA).length,p=n/examAns.length,PASS=passMark(),pass=p>=PASS;
+  const best=store.get(bestKey(),{}),pc=Math.round(p*100);if(best[examNo]==null||pc>best[examNo]){best[examNo]=pc;store.set(bestKey(),best)}
+  const tries=store.get(triesKey(),{});tries[examNo]=(tries[examNo]||0)+1;store.set(triesKey(),tries);side();
+  $("card").innerHTML=`${picker()}<div class="meta"><span>Exam ${examNo+1} results</span><span>Passing score ${Math.round(PASS*100)}%</span></div>
+  <div class="bar"><i style="width:100%"></i></div>
+  <h2>${pass?"You passed":"Not yet: keep practicing"}: ${n} of ${examAns.length} correct (${Math.round(p*100)}%)</h2>
+  <p class="hint">${EXAM_BY_STATE[st]?`This matches the length of the official ${esc(STATES.find(x=>x[0]===st)[1])} knowledge test: ${EXAM_BY_STATE[st]} questions.`:`${esc(STATES.find(x=>x[0]===st)[1])} has no official question count listed here, so this practice exam uses 30 questions.`}${timedOut?` <strong>Time ran out:</strong> unanswered questions count as wrong.`:` Time used: ${mmss(tUsed)}${timeLimit()?` of ${timeLimit()} minutes`:""}.`}${st==="VA"?" Virginia's real test has 10 sign questions you must all get right, then 30 general questions where you need 24.":""}</p>
+  <div class="row"><button class="btn" data-ex="${examNo}">Retake exam ${examNo+1}</button>${examNo+1<examSets.length?`<button class="btn" data-ex="${examNo+1}">Next: exam ${examNo+2}</button>`:""}<button class="btn ghost" data-go="missed">Practice missed questions</button></div>
+  <div class="res">${examAns.map(a=>{const ok=okA(a);return`<div class="${ok?"ok":""}">${SIGNS[a.q.sign]?`<svg class="mini" viewBox="0 0 120 120" aria-hidden="true">${SIGNS[a.q.sign]}</svg>`:""}<strong>${ok?"Right":"Wrong"}:</strong> ${esc(a.q.text)}${ok?"":`<br>You chose: ${a.i<0?"no answer (time ran out)":esc(a.q.opts[a.i].t)}<br>Answer: ${esc(a.q.opts.find(o=>o.ok).t)}`}</div>`}).join("")}</div>`;
+}
+function side(){
+  {const c=examCounts(),nm=STATES.find(x=>x[0]===st)[1];$("exprog").innerHTML=`<h3>${esc(nm)} exam progress</h3><div class="big">${c.p} of ${c.K}</div><div class="hint">exams passed · ${c.t} tried · ${c.n} not started</div><div class="progbar" aria-hidden="true"><i style="width:${(c.p/c.K*100).toFixed(1)}%"></i></div><button class="btn ghost" data-go="exam" id="goexam">Open exam simulator</button><p class="note">Progress is saved in this browser on this device. Back it up to move it to another device or browser.</p><div class="backup"><button class="btn ghost" id="saveprog">Save progress file</button><button class="btn ghost" id="loadprog">Load progress file</button><input type="file" id="progfile" accept="application/json,.json" hidden></div><p class="hint" id="progmsg" role="status"></p>`}
+  let r=0,t=0;Object.values(stats).forEach(s=>{r+=s[0];t+=s[1]});
+  $("pct").textContent=t?Math.round(r/t*100)+"%":"–";
+  $("cnt").textContent=t?`${r} of ${t} answered correctly · ${missed.length} to review`:"No answers yet";
+  $("cats").innerHTML=Object.keys(CATS).filter(k=>stats[k]).map(k=>{const s=stats[k],p=Math.round(s[0]/s[1]*100);return`<div class="cat"><span>${esc(CATS[k])}</span><span class="m"><i style="width:${p}%"></i></span><span>${p}%</span></div>`}).join("")||`<p class="hint">Scores by topic appear as you answer.</p>`;
+  const s=STATES.find(x=>x[0]===st),sq=stateQuestions(st).length;
+  const age=s[2]===14.75?"14 yr 9 mo":s[2]===15.75?"15 yr 9 mo":Math.floor(s[2])+(s[2]%1?"½":"");
+  $("facts").innerHTML=`<h3>${esc(s[1])} at a glance</h3><ul class="facts">
+  <li><span>${st==="NH"?"Practice driving from":"Learner permit from"}</span><b>age ${age}</b></li>
+  <li><span>Adult BAC limit</span><b>${st==="UT"?"0.05%":"0.08%"}</b></li>
+  <li><span>State questions</span><b>${sq}</b></li>
+  <li><span>Questions for all states</span><b>${CORE.length}</b></li>
+  <li><span>Total practice questions</span><b>${CORE.length+sq}</b></li></ul>
+  ${s[3]?`<p class="note">${esc(s[3])}</p>`:""}
+  <p class="note">Laws change. Check every rule against ${esc(s[1])}'s official driver handbook: <a href="https://www.usa.gov/motor-vehicle-services" target="_blank" rel="noopener">find your state's motor vehicle agency</a>. This is an independent study tool, not an official DMV site.</p>`;
+}
+function go(m){stopTimer();mode=m;build();render()}
+
+// ---- Setup ----
+$("st").innerHTML=STATES.map(s=>`<option value="${s[0]}">${esc(s[1])}</option>`).join("");
+$("st").value=st;
+$("st").addEventListener("change",e=>{st=e.target.value;store.set("state",st);side();go(mode==="missed"?"missed":mode)});
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.m)});
+$("card").addEventListener("click",e=>{const o=e.target.closest(".opt");if(o)return answer(+o.dataset.i);if(e.target.id==="next")return next();if(e.target.id==="prev")return prev();const x=e.target.closest("[data-ex]");if(x)return pickExam(+x.dataset.ex);const g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
+$("card").addEventListener("change",e=>{if(e.target.id==="exsel")pickExam(+e.target.value)});
+$("reset").addEventListener("click",()=>{stats={};missed=[];seen=new Set();store.set("stats",stats);store.set("missed",missed);store.set("seen",[]);side();if(mode==="missed")go("missed")});
+document.addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase(),n="1234".indexOf(k)>=0?"1234".indexOf(k):"abcd".indexOf(k);if(n>=0&&queue[qi]&&n<queue[qi].opts.length&&picked===null){answer(n)}else if(e.key==="Enter"&&picked!==null&&document.activeElement.id!=="next"&&document.activeElement.id!=="prev"){next()}else if(e.key==="ArrowLeft"&&mode!=="exam"&&qi>0&&qi<queue.length){prev()}});
+// Progress backup: every saved key goes into one JSON file the user can keep and load later.
+function saveProgress(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("pp_"))data[k]=localStorage.getItem(k)}
+  const blob=new Blob([JSON.stringify({app:"permit-practice",version:1,saved:new Date().toISOString(),data},null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="permit-practice-progress-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);$("progmsg").textContent="Progress file saved."}
+function loadProgress(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=="permit-practice"||!j.data)throw 0;Object.entries(j.data).forEach(([k,v])=>{if(k.startsWith("pp_")&&typeof v==="string")localStorage.setItem(k,v)});location.reload()}catch(e){$("progmsg").textContent="That file isn't a Permit Practice progress file."}};r.readAsText(file)}
+$("exprog").addEventListener("click",e=>{if(e.target.id==="saveprog")saveProgress();else if(e.target.id==="loadprog")$("progfile").click();else if(e.target.id==="goexam")go("exam")});
+$("exprog").addEventListener("change",e=>{if(e.target.id==="progfile"&&e.target.files[0])loadProgress(e.target.files[0])});
+go("practice");side();
+}
+</script>
+</body>
+</html>
