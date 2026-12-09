@@ -223,10 +223,10 @@ const seeded=str=>{let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeA
 const sshuffle=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function makeSets(){const N=examN(),r=seeded("pp-exam-"+st),s=sshuffle(stateQ(),r),c=sshuffle(coreQ(),r),K=Math.max(1,Math.floor((s.length+c.length)/N)),sets=Array.from({length:K},()=>[]);
   s.forEach((x,i)=>{const b=sets[i%K];if(b.length<N)b.push(x)});let ci=0;sets.forEach(b=>{while(b.length<N&&ci<c.length)b.push(c[ci++])});return sets.map(b=>sshuffle(b,r))}
-const bestKey=()=>"best_"+st,triesKey=()=>"tries_"+st;
-// Exam status for this state: "p" passed, "t" tried but not passed yet, "n" not started.
-function examStatus(j){const b=store.get(bestKey(),{})[j],t=store.get(triesKey(),{})[j]||0;if(b!=null&&b>=passMark()*100)return"p";return b!=null||t?"t":"n"}
-const ST_LABEL={p:"Passed",t:"Tried, not passed yet",n:"Not started"};
+const bestKey=()=>"best_"+st,triesKey=()=>"tries_"+st,startedKey=()=>"started_"+st;
+// Exam status for this state: "p" passed, "t" attempted (at least one answer) but not passed yet, "n" not started.
+function examStatus(j){const b=store.get(bestKey(),{})[j],t=store.get(triesKey(),{})[j]||0,s=store.get(startedKey(),{})[j];if(b!=null&&b>=passMark()*100)return"p";return b!=null||t||s?"t":"n"}
+const ST_LABEL={p:"Passed",t:"Attempted, not passed yet",n:"Not started"};
 function examCounts(){const c={p:0,t:0,n:0};const K=makeSets().length;for(let j=0;j<K;j++)c[examStatus(j)]++;return{...c,K}}
 // "All of the above" and "None of the above" only make sense in last place, so they stay there; the rest are shuffled.
 const ABOVE=/^(all|none|both) of the above/i;
@@ -270,14 +270,14 @@ function answer(i){
   if(ok&&mode==="missed")missed=missed.filter(x=>x!==q.id);
   store.set("missed",missed);
   seen.add(q.id);store.set("seen",[...seen]);
-  if(mode==="exam")examAns.push({q,i});
+  if(mode==="exam"){examAns.push({q,i});const sk=store.get(startedKey(),{});if(!sk[examNo]){sk[examNo]=1;store.set(startedKey(),sk)}}
   render();side();
 }
 function picker(){const best=store.get(bestKey(),{});const s=examSets.map((_,j)=>examStatus(j));const c={p:0,t:0,n:0};s.forEach(x=>c[x]++);const nextNew=s.findIndex((x,j)=>x==="n"&&j!==examNo);
 return`<div class="expick"><label for="exsel">Exam simulation</label><select id="exsel">${examSets.map((_,j)=>{const b=best[j];return`<option value="${j}"${j===examNo?" selected":""}>Exam ${j+1} of ${examSets.length} · ${ST_LABEL[s[j]]}${b!=null?` (best ${b}%)`:""}</option>`}).join("")}</select>
-<span class="exsum">${c.p} passed · ${c.t} tried · ${c.n} not started${nextNew>=0?` <button class="btn ghost" style="min-height:32px;padding:4px 10px 2px;margin-left:6px" data-ex="${nextNew}">Go to exam ${nextNew+1} (not started)</button>`:""}</span>
+<span class="exsum">${c.p} passed · ${c.t} attempted · ${c.n} not started${nextNew>=0?` <button class="btn ghost" style="min-height:32px;padding:4px 10px 2px;margin-left:6px" data-ex="${nextNew}">Go to exam ${nextNew+1} (not started)</button>`:""}</span>
 <div class="exgrid" role="group" aria-label="Choose an exam">${s.map((x,j)=>`<button class="${x}${j===examNo?" cur":""}" data-ex="${j}" title="Exam ${j+1}: ${ST_LABEL[x]}${best[j]!=null?`, best ${best[j]}%`:""}" aria-label="Exam ${j+1}, ${ST_LABEL[x]}">${j+1}</button>`).join("")}</div>
-<span class="legend"><i class="p"></i>Passed<i class="t"></i>Tried<i></i>Not started</span><span class="hint">${examN()} questions each; no question repeats across exams. ${timeLimit()?`Time limit: ${timeLimit()} minutes, as on ${esc(TIME_BY_STATE[st][1])}.`:(TIME_NOTE[st]||"No official time limit is published, so the clock just shows time used.")}</span></div>`}
+<span class="legend"><i class="p"></i>Passed<i class="t"></i>Attempted<i></i>Not started</span><span class="hint">${examN()} questions each; no question repeats across exams. ${timeLimit()?`Time limit: ${timeLimit()} minutes, as on ${esc(TIME_BY_STATE[st][1])}.`:(TIME_NOTE[st]||"No official time limit is published, so the clock just shows time used.")}</span></div>`}
 function pickExam(j){stopTimer();examNo=j;store.set("examNo_"+st,j);queue=examSets[j].map(prep);qi=0;picked=null;picks=[];examAns=[];render()}
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 function clockText(){if(tStart===null)return "";const now=Date.now();return tEnd?`Time left ${mmss(tEnd-now)}`:`Time ${mmss(now-tStart)}`}
@@ -300,7 +300,7 @@ function results(){
   <div class="res">${examAns.map(a=>{const ok=okA(a);return`<div class="${ok?"ok":""}">${SIGNS[a.q.sign]?`<svg class="mini" viewBox="0 0 120 120" aria-hidden="true">${SIGNS[a.q.sign]}</svg>`:""}<strong>${ok?"Right":"Wrong"}:</strong> ${esc(a.q.text)}${ok?"":`<br>You chose: ${a.i<0?"no answer (time ran out)":esc(a.q.opts[a.i].t)}<br>Answer: ${esc(a.q.opts.find(o=>o.ok).t)}`}</div>`}).join("")}</div>`;
 }
 function side(){
-  {const c=examCounts(),nm=STATES.find(x=>x[0]===st)[1];$("exprog").innerHTML=`<h3>${esc(nm)} exam progress</h3><div class="big">${c.p} of ${c.K}</div><div class="hint">exams passed · ${c.t} tried · ${c.n} not started</div><div class="progbar" aria-hidden="true"><i style="width:${(c.p/c.K*100).toFixed(1)}%"></i></div><button class="btn ghost" data-go="exam" id="goexam">Open exam simulator</button><p class="note">Progress is saved in this browser on this device. Back it up to move it to another device or browser.</p><div class="backup"><button class="btn ghost" id="saveprog">Save progress file</button><button class="btn ghost" id="loadprog">Load progress file</button><input type="file" id="progfile" accept="application/json,.json" hidden></div><p class="hint" id="progmsg" role="status"></p>`}
+  {const c=examCounts(),nm=STATES.find(x=>x[0]===st)[1];$("exprog").innerHTML=`<h3>${esc(nm)} exam progress</h3><div class="big">${c.p} of ${c.K}</div><div class="hint">exams passed · ${c.t} attempted · ${c.n} not started</div><div class="progbar" aria-hidden="true"><i style="width:${(c.p/c.K*100).toFixed(1)}%"></i></div><button class="btn ghost" data-go="exam" id="goexam">Open exam simulator</button><p class="note">Progress is saved in this browser on this device. Back it up to move it to another device or browser.</p><div class="backup"><button class="btn ghost" id="saveprog">Save progress file</button><button class="btn ghost" id="loadprog">Load progress file</button><input type="file" id="progfile" accept="application/json,.json" hidden></div><p class="hint" id="progmsg" role="status"></p>`}
   let r=0,t=0;Object.values(stats).forEach(s=>{r+=s[0];t+=s[1]});
   $("pct").textContent=t?Math.round(r/t*100)+"%":"–";
   $("cnt").textContent=t?`${r} of ${t} answered correctly · ${missed.length} to review`:"No answers yet";
